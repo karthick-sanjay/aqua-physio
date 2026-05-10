@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AquaPhysio - Therapy Monitoring System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+            background: linear-gradient(180deg, #0a2463 0%, #1e5f8c 50%, #2d8bba 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Ocean Background Animation */
+        .ocean {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 200px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120"><path d="M0,50 Q300,100 600,50 T1200,50 L1200,120 L0,120 Z" fill="%2363b4d1" opacity="0.3"/></svg>') repeat-x;
+            animation: wave 15s linear infinite;
+        }
+
+        .wave:nth-child(2) {
+            bottom: 10px;
+            animation: wave 20s linear infinite;
+            opacity: 0.5;
+        }
+
+        .wave:nth-child(3) {
+            bottom: 20px;
+            animation: wave 25s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes wave {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+
+        /* Bubbles Animation */
+        .bubble {
+            position: fixed;
+            bottom: -100px;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(99, 180, 209, 0.2));
+            border-radius: 50%;
+            opacity: 0.6;
+            animation: rise 15s infinite ease-in;
+            z-index: -1;
+        }
+
+        @keyframes rise {
+            0% {
+                bottom: -100px;
+                transform: translateX(0);
+            }
+            50% {
+                transform: translateX(100px);
+            }
+            100% {
+                bottom: 110%;
+                transform: translateX(-100px);
+            }
+        }
+
+        /* Login Page */
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 30px;
+            padding: 50px 40px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: fadeInScale 0.6s ease-out;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo-icon {
+            font-size: 80px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .logo h1 {
+            color: white;
+            font-size: 32px;
+            margin-top: 10px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            color: white;
+            font-size: 14px;
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #63b4d1;
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(99, 180, 209, 0.5);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #2d8bba 0%, #63b4d1 100%);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 20px rgba(99, 180, 209, 0.4);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(99, 180, 209, 0.6);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            padding: 20px 40px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h2 {
+            color: white;
+            font-size: 28px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #63b4d1, #2d8bba);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 24px;
+        }
+
+        .btn-logout {
+            padding: 10px 20px;
+            background: rgba(255, 59, 59, 0.8);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255, 59, 59, 1);
+            transform: translateY(-2px);
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        /* Exercise Selection */
+        .exercise-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .exercise-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 30px;
+            cursor: pointer;
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .exercise-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(99, 180, 209, 0.3) 0%, transparent 70%);
+            transform: scale(0);
+            transition: transform 0.6s;
+        }
+
+        .exercise-card:hover::before {
+            transform: scale(1);
+        }
+
+        .exercise-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border-color: #63b4d1;
+        }
+
+        .exercise-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .exercise-card h3 {
+            color: white;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .exercise-card p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 14px;
+        }
+
+        /* Exercise Session */
+        .exercise-session {
+            display: none;
+        }
+
+        .session-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .back-btn {
+            padding: 12px 24px;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            color: white;
+            cursor: pointer;
+            margin-bottom: 30px;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateX(-5px);
+        }
+
+        .session-header {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .session-header h2 {
+            color: white;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .instruction-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .instruction-box h3 {
+            color: #63b4d1;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .instruction-box ol {
+            color: white;
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .monitoring-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .monitor-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 30px;
+        }
+
+        .monitor-card h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 22px;
+        }
+
+        .sensor-data {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .data-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .data-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .data-value {
+            color: white;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .visual-feedback {
+            width: 100%;
+            height: 200px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .arm-visualization {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform-origin: bottom center;
+            transition: transform 0.3s;
+        }
+
+        .arm {
+            width: 40px;
+            height: 150px;
+            background: linear-gradient(180deg, #63b4d1 0%, #2d8bba 100%);
+            border-radius: 20px;
+            position: relative;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .hand {
+            width: 50px;
+            height: 50px;
+            background: #63b4d1;
+            border-radius: 50%;
+            position: absolute;
+            top: -25px;
+            left: -5px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-control {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-control.start {
+            background: linear-gradient(135deg, #4caf50, #66bb6a);
+        }
+
+        .btn-control.stop {
+            background: linear-gradient(135deg, #f44336, #ef5350);
+        }
+
+        .btn-control:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-control:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        .status-indicator.active {
+            background: #4caf50;
+        }
+
+        .status-indicator.inactive {
+            background: #f44336;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            color: white;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+
+        .alert-box {
+            background: rgba(255, 152, 0, 0.2);
+            border: 2px solid #ff9800;
+            border-radius: 15px;
+            padding: 15px;
+            margin-top: 20px;
+            color: white;
+            display: none;
+        }
+
+        .alert-box.show {
+            display: block;
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Voice Indicator */
+        .voice-indicator {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #63b4d1, #2d8bba);
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: voicePulse 1s infinite;
+            z-index: 1000;
+        }
+
+        .voice-indicator.active {
+            display: flex;
+        }
+
+        @keyframes voicePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .gyro-permission {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .gyro-permission h3 {
+            color: white;
+            margin-bottom: 15px;
+        }
+
+        .gyro-permission p {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 20px;
+        }
+
+        .btn-permission {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, #2d8bba 0%, #63b4d1 100%);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-permission:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(99, 180, 209, 0.6);
+        }
+
+        @media (max-width: 768px) {
+            .monitoring-panel {
+                grid-template-columns: 1fr;
+            }
+            
+            .header {
+                padding: 15px 20px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Ocean Background -->
+    <div class="ocean">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <!-- Bubbles -->
+    <script>
+        for(let i = 0; i < 15; i++) {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            const size = Math.random() * 60 + 20;
+            bubble.style.width = size + 'px';
+            bubble.style.height = size + 'px';
+            bubble.style.left = Math.random() * 100 + '%';
+            bubble.style.animationDelay = Math.random() * 15 + 's';
+            bubble.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            document.body.appendChild(bubble);
+        }
+    </script>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-box">
+            <div class="logo">
+                <div class="logo-icon">🌊</div>
+                <h1>AquaPhysio</h1>
+                <p style="color: rgba(255,255,255,0.8); margin-top: 10px;">Dive into Recovery</p>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                <button type="submit" class="btn-login">🌊 Dive In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <div class="header">
+            <h2>🌊 AquaPhysio Dashboard</h2>
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <span style="color: white; font-weight: 600;" id="userName"></span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <div class="content">
+            <h2 style="color: white; font-size: 32px; margin-bottom: 10px;">Choose Your Exercise</h2>
+            <p style="color: rgba(255,255,255,0.8); font-size: 16px;">Select an exercise to begin your therapy session</p>
+
+            <div class="exercise-grid">
+                <div class="exercise-card" onclick="startExercise('shoulder')">
+                    <span class="exercise-icon">💪</span>
+                    <h3>Shoulder Rotation</h3>
+                    <p>Improve shoulder mobility and flexibility with controlled rotations</p>
+                </div>
+
+                <div class="exercise-card" onclick="startExercise('arm')">
+                    <span class="exercise-icon">🦾</span>
+                    <h3>Arm Extension</h3>
+                    <p>Strengthen arm muscles with guided extension movements</p>
+                </div>
+
+                <div class="exercise-card" onclick="startExercise('elbow')">
+                    <span class="exercise-icon">💫</span>
+                    <h3>Elbow Flexion</h3>
+                    <p>Restore elbow range of motion through controlled bending</p>
+                </div>
+
+                <div class="exercise-card" onclick="startExercise('wrist')">
+                    <span class="exercise-icon">✋</span>
+                    <h3>Wrist Circles</h3>
+                    <p>Enhance wrist flexibility with circular movements</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Exercise Session -->
+    <div id="exerciseSession" class="exercise-session">
+        <div class="header">
+            <h2>🌊 Exercise in Progress</h2>
+            <div class="user-info">
+                <div class="user-avatar">👤</div>
+                <span style="color: white; font-weight: 600;" id="userName2"></span>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="session-container">
+                <button class="back-btn" onclick="backToDashboard()">← Back to Exercises</button>
+
+                <div id="gyroPermissionBox" class="gyro-permission" style="display: none;">
+                    <h3>🎯 Gyroscope Permission Required</h3>
+                    <p>This exercise uses your device's gyroscope to track movements. Please grant permission to continue.</p>
+                    <button class="btn-permission" onclick="requestGyroPermission()">Enable Gyroscope</button>
+                </div>
+
+                <div class="session-header">
+                    <h2 id="exerciseName">💪 Shoulder Rotation</h2>
+                    <div class="instruction-box">
+                        <h3>📋 How to Perform</h3>
+                        <ol id="instructions">
+                            <li>Stand or sit with your back straight</li>
+                            <li>Raise your arm to shoulder level</li>
+                            <li>Slowly rotate your shoulder in circular motion</li>
+                            <li>Complete 10 rotations clockwise</li>
+                            <li>Repeat counter-clockwise</li>
+                        </ol>
+                    </div>
+                </div>
+
+                <div class="monitoring-panel">
+                    <div class="monitor-card">
+                        <h3><span class="status-indicator inactive" id="statusLight"></span>Real-time Monitoring</h3>
+                        <div class="sensor-data">
+                            <div class="data-item">
+                                <div class="data-label">Angle X</div>
+                                <div class="data-value" id="angleX">0°</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">Angle Y</div>
+                                <div class="data-value" id="angleY">0°</div>
+                            </div>
+                            <div class="data-item">
+                                <div class="data-label">Angle Z</div>
+                                <div class="data-value" id="angleZ">0°</div>
+                            </div>
+                        </div>
+
+                        <div class="visual-feedback">
+                            <div class="arm-visualization" id="armViz">
+                                <div class="arm">
+                                    <div class="hand"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert-box" id="alertBox">
+                            ⚠️ <span id="alertMessage">Warning: Incorrect posture detected!</span>
+                        </div>
+
+                        <div class="control-panel">
+                            <button class="btn-control start" id="startBtn" onclick="startMonitoring()">▶️ Start Session</button>
+                            <button class="btn-control stop" id="stopBtn" onclick="stopMonitoring()" disabled>⏹️ Stop Session</button>
+                        </div>
+                        
+                        <div style="margin-top: 15px;">
+                            <button class="btn-control" style="background: linear-gradient(135deg, #9c27b0, #ba68c8);" onclick="downloadSessionData()" id="downloadBtn" disabled>
+                                📥 Download Session Data
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="monitor-card">
+                        <h3>📊 Session Statistics</h3>
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-value" id="repCount">0</div>
+                                <div class="stat-label">Repetitions</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="duration">0:00</div>
+                                <div class="stat-label">Duration</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="accuracy">100%</div>
+                                <div class="stat-label">Accuracy</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value" id="warnings">0</div>
+                                <div class="stat-label">Warnings</div>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 30px;">
+                            <h4 style="color: white; margin-bottom: 15px;">📈 Progress Chart</h4>
+                            <div style="background: rgba(255,255,255,0.1); border-radius: 15px; padding: 20px; text-align: center;">
+                                <canvas id="progressChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Indicator -->
+    <div class="voice-indicator" id="voiceIndicator">🔊</div>
+
+    <script>
+        // State Management
+        let currentUser = null;
+        let isMonitoring = false;
+        let currentExerciseType = null;
+        let sessionData = {
+            reps: 0,
+            startTime: null,
+            warnings: 0,
+            accuracy: 100,
+            angleHistory: [],
+            correctCount: 0,
+            totalChecks: 0
+        };
+        let monitoringInterval = null;
+        let durationInterval = null;
+        let gyroSupported = false;
+        let lastWarningTime = 0;
+        let lastRepTime = 0;
+
+        // Gyroscope data
+        let currentAngles = { alpha: 0, beta: 0, gamma: 0 };
+
+        // Mock Database
+        const users = [
+            { username: 'patient1', password: 'physio123' },
+            { username: 'patient2', password: 'therapy456' },
+            { username: 'demo', password: 'demo' }
+        ];
+
+        const exercises = {
+            shoulder: {
+                name: '💪 Shoulder Rotation',
+                instructions: [
+                    'Hold your device in your hand',
+                    'Extend your arm forward',
+                    'Slowly rotate your arm in circular motion',
+                    'Keep movements smooth and controlled',
+                    'Complete 10 rotations'
+                ],
+                targetAngles: { min: -45, max: 45 },
+                repThreshold: 30
+            },
+            arm: {
+                name: '🦾 Arm Extension',
+                instructions: [
+                    'Hold device in your hand',
+                    'Start with arm bent at 90 degrees',
+                    'Slowly extend arm forward',
+                    'Hold for 2 seconds',
+                    'Return to starting position'
+                ],
+                targetAngles: { min: -30, max: 60 },
+                repThreshold: 40
+            },
+            elbow: {
+                name: '💫 Elbow Flexion',
+                instructions: [
+                    'Hold device in your hand',
+                    'Keep upper arm stationary',
+                    'Bend elbow to bring device toward shoulder',
+                    'Hold for 2 seconds',
+                    'Slowly lower back down'
+                ],
+                targetAngles: { min: -60, max: 60 },
+                repThreshold: 50
+            },
+            wrist: {
+                name: '✋ Wrist Circles',
+                instructions: [
+                    'Hold device in your hand',
+                    'Extend arm in front of you',
+                    'Rotate wrist in circular motion',
+                    '10 circles clockwise',
+                    '10 circles counter-clockwise'
+                ],
+                targetAngles: { min: -40, max: 40 },
+                repThreshold: 35
+            }
+        };
+
+        // Login Functionality
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const user = users.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                currentUser = username;
+                document.getElementById('userName').textContent = username;
+                document.getElementById('userName2').textContent = username;
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+                speak('Welcome to AquaPhysio, ' + username + '. Please select an exercise to begin.');
+            } else {
+                alert('Invalid credentials. Try demo/demo');
+            }
+        });
+
+        function logout() {
+            if (isMonitoring) {
+                stopMonitoring();
+            }
+            currentUser = null;
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('exerciseSession').style.display = 'none';
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+        }
+
+        function startExercise(type) {
+            currentExerciseType = type;
+            const exercise = exercises[type];
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('exerciseSession').style.display = 'block';
+            document.getElementById('exerciseName').textContent = exercise.name;
+            
+            const instructionsList = document.getElementById('instructions');
+            instructionsList.innerHTML = '';
+            exercise.instructions.forEach(instruction => {
+                const li = document.createElement('li');
+                li.textContent = instruction;
+                instructionsList.appendChild(li);
+            });
+
+            resetSessionData();
+            checkGyroSupport();
+            
+            // Speak the exercise name and instructions
+            let instructionText = 'Starting ' + exercise.name + '. Here is how to perform this exercise. ';
+            exercise.instructions.forEach((instruction, index) => {
+                instructionText += 'Step ' + (index + 1) + '. ' + instruction + '. ';
+            });
+            instructionText += 'When you are ready, press the start session button.';
+            
+            speak(instructionText);
+        }
+
+        function backToDashboard() {
+            if (isMonitoring) {
+                stopMonitoring();
+            }
+            document.getElementById('exerciseSession').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            speak('Returning to exercise selection.');
+        }
+
+        function resetSessionData() {
+            sessionData = {
+                reps: 0,
+                startTime: null,
+                warnings: 0,
+                accuracy: 100,
+                angleHistory: [],
+                correctCount: 0,
+                totalChecks: 0
+            };
+            updateStats();
+            document.getElementById('alertBox').className = 'alert-box';
+            document.getElementById('downloadBtn').disabled = true;
+        }
+
+        // Gyroscope Support
+        function checkGyroSupport() {
+            if (typeof DeviceOrientationEvent !== 'undefined') {
+                if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                    // iOS 13+ requires permission
+                    document.getElementById('gyroPermissionBox').style.display = 'block';
+                } else {
+                    // Android or older iOS
+                    gyroSupported = true;
+                    setupGyroscope();
+                }
+            } else {
+                alert('Gyroscope not supported on this device. Using simulation mode.');
+                gyroSupported = false;
+            }
+        }
+
+        function requestGyroPermission() {
+            if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+                DeviceOrientationEvent.requestPermission()
+                    .then(permissionState => {
+                        if (permissionState === 'granted') {
+                            gyroSupported = true;
+                            document.getElementById('gyroPermissionBox').style.display = 'none';
+                            setupGyroscope();
+                            speak('Gyroscope enabled. You can now start your session.');
+                        } else {
+                            alert('Permission denied. Using simulation mode.');
+                            gyroSupported = false;
+                        }
+                    })
+                    .catch(console.error);
+            } else {
+                gyroSupported = true;
+                document.getElementById('gyroPermissionBox').style.display = 'none';
+                setupGyroscope();
+            }
+        }
+
+        function setupGyroscope() {
+            window.addEventListener('deviceorientation', handleOrientation, true);
+        }
+
+        function handleOrientation(event) {
+            if (!isMonitoring) return;
+
+            // Get real gyroscope data from device
+            currentAngles.alpha = event.alpha || 0; // Z-axis rotation (0-360)
+            currentAngles.beta = event.beta || 0;   // X-axis rotation (-180 to 180)
+            currentAngles.gamma = event.gamma || 0; // Y-axis rotation (-90 to 90)
+        }
+
+        function startMonitoring() {
+            if (isMonitoring) return;
+            
+            if (!gyroSupported && typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission !== 'function') {
+                setupGyroscope();
+                gyroSupported = true;
+            }
+
+            isMonitoring = true;
+            sessionData.startTime = Date.now();
+            sessionData.angleHistory = []; // Clear previous data
+            lastWarningTime = 0;
+            lastRepTime = 0;
+            
+            document.getElementById('statusLight').className = 'status-indicator active';
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('stopBtn').disabled = false;
+            document.getElementById('downloadBtn').disabled = true;
+            
+            speak('Monitoring started. Begin your exercise now.');
+
+            monitoringInterval = setInterval(updateSensorData, 100);
+            durationInterval = setInterval(updateDuration, 1000);
+
+            initChart();
+        }
+
+        function stopMonitoring() {
+            if (!isMonitoring) return;
+            
+            isMonitoring = false;
+            document.getElementById('statusLight').className = 'status-indicator inactive';
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('stopBtn').disabled = true;
+            document.getElementById('downloadBtn').disabled = false;
+            
+            clearInterval(monitoringInterval);
+            clearInterval(durationInterval);
+            
+            // Hide any active alerts
+            document.getElementById('alertBox').className = 'alert-box';
+            
+            saveSessionToDatabase();
+            speak('Session stopped. Great work! Your data has been saved. You can now download your session data.');
+        }
+
+        function updateSensorData() {
+            let angleX, angleY, angleZ;
+            const timestamp = Date.now();
+
+            if (gyroSupported && (currentAngles.beta !== 0 || currentAngles.gamma !== 0 || currentAngles.alpha !== 0)) {
+                // Use real gyroscope data
+                angleX = Math.round(currentAngles.beta * 10) / 10;  // Keep 1 decimal place
+                angleY = Math.round(currentAngles.gamma * 10) / 10;
+                angleZ = Math.round(currentAngles.alpha * 10) / 10;
+            } else {
+                // Simulation mode
+                const time = Date.now() / 1000;
+                angleX = Math.round(Math.sin(time) * 60 * 10) / 10;
+                angleY = Math.round(Math.cos(time) * 60 * 10) / 10;
+                angleZ = Math.round(Math.sin(time * 0.5) * 180 * 10) / 10;
+            }
+
+            document.getElementById('angleX').textContent = angleX + '°';
+            document.getElementById('angleY').textContent = angleY + '°';
+            document.getElementById('angleZ').textContent = angleZ + '°';
+
+            // Update visualization
+            const armViz = document.getElementById('armViz');
+            armViz.style.transform = `translateX(-50%) rotate(${angleY}deg)`;
+
+            // Store data for chart with timestamp
+            sessionData.angleHistory.push({ 
+                x: angleX, 
+                y: angleY, 
+                z: angleZ, 
+                timestamp: timestamp,
+                timeElapsed: Math.round((timestamp - sessionData.startTime) / 100) / 10 // seconds with 1 decimal
+            });
+            
+            if (sessionData.angleHistory.length > 50) {
+                sessionData.angleHistory.shift();
+            }
+
+            updateChart();
+
+            // Check for correct posture
+            checkPosture(angleX, angleY, angleZ);
+
+            // Rep counting logic
+            detectRep(angleY);
+        }
+
+        function detectRep(angle) {
+            const exercise = exercises[currentExerciseType];
+            const now = Date.now();
+            
+            // Prevent counting reps too quickly (minimum 1 second between reps)
+            if (now - lastRepTime < 1000) return;
+
+            // Check if movement crosses threshold
+            if (Math.abs(angle) > exercise.repThreshold) {
+                sessionData.reps++;
+                lastRepTime = now;
+                speak('Good! Repetition ' + sessionData.reps);
+                updateStats();
+            }
+        }
+
+        function checkPosture(x, y, z) {
+            const exercise = exercises[currentExerciseType];
+            const alertBox = document.getElementById('alertBox');
+            const now = Date.now();
+            
+            sessionData.totalChecks++;
+            let isCorrect = true;
+            let message = '';
+
+            // Check if angles are within acceptable range
+            if (y < exercise.targetAngles.min || y > exercise.targetAngles.max) {
+                isCorrect = false;
+                if (y < exercise.targetAngles.min) {
+                    message = '⚠️ Move your arm upward! Current angle: ' + y + '°';
+                } else {
+                    message = '⚠️ Move your arm downward! Current angle: ' + y + '°';
+                }
+            }
+
+            if (isCorrect) {
+                sessionData.correctCount++;
+            } else {
+                // Only show warning every 3 seconds to avoid spam
+                if (now - lastWarningTime > 3000) {
+                    alertBox.className = 'alert-box show';
+                    document.getElementById('alertMessage').textContent = message;
+                    sessionData.warnings++;
+                    lastWarningTime = now;
+                    
+                    // Trigger buzzer simulation
+                    triggerBuzzer();
+                    speak(message);
+                    
+                    setTimeout(() => {
+                        alertBox.className = 'alert-box';
+                    }, 2500);
+                }
+            }
+
+            // Calculate accuracy
+            if (sessionData.totalChecks > 0) {
+                sessionData.accuracy = Math.round((sessionData.correctCount / sessionData.totalChecks) * 100);
+            }
+            
+            updateStats();
+        }
+
+        function triggerBuzzer() {
+            console.log('🔔 Buzzer triggered - Incorrect posture detected');
+            
+            // Visual feedback
+            document.body.style.animation = 'shake 0.3s';
+            setTimeout(() => {
+                document.body.style.animation = '';
+            }, 300);
+        }
+
+        function updateDuration() {
+            if (!sessionData.startTime) return;
+            
+            const elapsed = Math.floor((Date.now() - sessionData.startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            document.getElementById('duration').textContent = 
+                minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+        }
+
+        function updateStats() {
+            document.getElementById('repCount').textContent = sessionData.reps;
+            document.getElementById('accuracy').textContent = sessionData.accuracy + '%';
+            document.getElementById('warnings').textContent = sessionData.warnings;
+        }
+
+        function saveSessionToDatabase() {
+            const sessionRecord = {
+                user: currentUser,
+                exercise: currentExerciseType,
+                timestamp: new Date().toISOString(),
+                reps: sessionData.reps,
+                duration: document.getElementById('duration').textContent,
+                accuracy: sessionData.accuracy,
+                warnings: sessionData.warnings,
+                angleData: sessionData.angleHistory
+            };
+
+            console.log('💾 Saving session to database:', sessionRecord);
+            
+            // In production, send to backend API:
+            // fetch('/api/sessions', {
+            //     method: 'POST',
+            //     headers: { 'Content-Type': 'application/json' },
+            //     body: JSON.stringify(sessionRecord)
+            // });
+        }
+
+        // Download Session Data Function
+        function downloadSessionData() {
+            if (sessionData.angleHistory.length === 0) {
+                alert('No session data to download. Please complete a session first.');
+                return;
+            }
+
+            const exercise = exercises[currentExerciseType];
+            const sessionDate = new Date().toISOString().split('T')[0];
+            const sessionTime = new Date().toLocaleTimeString();
+
+            // Create CSV content
+            let csvContent = "AquaPhysio - Physiotherapy Session Data\n";
+            csvContent += "========================================\n\n";
+            csvContent += "Patient Name:," + currentUser + "\n";
+            csvContent += "Exercise:," + exercise.name + "\n";
+            csvContent += "Date:," + sessionDate + "\n";
+            csvContent += "Time:," + sessionTime + "\n";
+            csvContent += "Duration:," + document.getElementById('duration').textContent + "\n";
+            csvContent += "Total Repetitions:," + sessionData.reps + "\n";
+            csvContent += "Accuracy:," + sessionData.accuracy + "%\n";
+            csvContent += "Warnings:," + sessionData.warnings + "\n\n";
+            
+            csvContent += "========================================\n";
+            csvContent += "Detailed Angle Measurements\n";
+            csvContent += "========================================\n\n";
+            csvContent += "Time (seconds),Angle X (degrees),Angle Y (degrees),Angle Z (degrees),Timestamp\n";
+            
+            // Add all angle data
+            sessionData.angleHistory.forEach(data => {
+                const timeStr = data.timeElapsed.toFixed(1);
+                const timestamp = new Date(data.timestamp).toISOString();
+                csvContent += `${timeStr},${data.x},${data.y},${data.z},${timestamp}\n`;
+            });
+
+            // Add summary statistics
+            csvContent += "\n========================================\n";
+            csvContent += "Summary Statistics\n";
+            csvContent += "========================================\n\n";
+            
+            const angleXValues = sessionData.angleHistory.map(d => d.x);
+            const angleYValues = sessionData.angleHistory.map(d => d.y);
+            const angleZValues = sessionData.angleHistory.map(d => d.z);
+            
+            csvContent += "Metric,Angle X,Angle Y,Angle Z\n";
+            csvContent += `Average,${average(angleXValues).toFixed(2)},${average(angleYValues).toFixed(2)},${average(angleZValues).toFixed(2)}\n`;
+            csvContent += `Maximum,${Math.max(...angleXValues).toFixed(2)},${Math.max(...angleYValues).toFixed(2)},${Math.max(...angleZValues).toFixed(2)}\n`;
+            csvContent += `Minimum,${Math.min(...angleXValues).toFixed(2)},${Math.min(...angleYValues).toFixed(2)},${Math.min(...angleZValues).toFixed(2)}\n`;
+            csvContent += `Range,${(Math.max(...angleXValues) - Math.min(...angleXValues)).toFixed(2)},${(Math.max(...angleYValues) - Math.min(...angleYValues)).toFixed(2)},${(Math.max(...angleZValues) - Math.min(...angleZValues)).toFixed(2)}\n`;
+
+            // Create blob and download
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            
+            const filename = `AquaPhysio_${currentUser}_${currentExerciseType}_${sessionDate}_${new Date().getTime()}.csv`;
+            
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            speak('Session data downloaded successfully as ' + filename);
+            console.log('📥 Session data downloaded:', filename);
+        }
+
+        // Helper function to calculate average
+        function average(arr) {
+            if (arr.length === 0) return 0;
+            return arr.reduce((sum, val) => sum + val, 0) / arr.length;
+        }
+
+        // Text-to-Speech for voice guidance
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.rate = 0.9;
+                utterance.pitch = 1;
+                utterance.volume = 1;
+                utterance.lang = 'en-US';
+                
+                // Show voice indicator
+                const indicator = document.getElementById('voiceIndicator');
+                indicator.className = 'voice-indicator active';
+                
+                utterance.onend = function() {
+                    indicator.className = 'voice-indicator';
+                };
+                
+                utterance.onerror = function(event) {
+                    console.error('Speech synthesis error:', event);
+                    indicator.className = 'voice-indicator';
+                };
+                
+                // Small delay to ensure previous speech is cancelled
+                setTimeout(() => {
+                    window.speechSynthesis.speak(utterance);
+                }, 100);
+            } else {
+                console.warn('Speech synthesis not supported');
+            }
+        }
+
+        // Chart Implementation
+        let chartCanvas, chartCtx;
+        
+        function initChart() {
+            chartCanvas = document.getElementById('progressChart');
+            chartCtx = chartCanvas.getContext('2d');
+            updateChart();
+        }
+
+        function updateChart() {
+            if (!chartCtx || sessionData.angleHistory.length === 0) return;
+
+            chartCtx.clearRect(0, 0, chartCanvas.width, chartCanvas.height);
+
+            // Draw grid
+            chartCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
+            chartCtx.lineWidth = 1;
+            for (let i = 0; i <= 4; i++) {
+                const y = (chartCanvas.height / 4) * i;
+                chartCtx.beginPath();
+                chartCtx.moveTo(0, y);
+                chartCtx.lineTo(chartCanvas.width, y);
+                chartCtx.stroke();
+            }
+
+            // Draw angle data
+            const data = sessionData.angleHistory;
+            const step = chartCanvas.width / Math.max(data.length - 1, 1);
+
+            // Normalize angles to fit chart (convert from -180 to 180 range to 0 to height)
+            function normalizeAngle(angle) {
+                return chartCanvas.height - ((angle + 180) / 360) * chartCanvas.height;
+            }
+
+            // Y angle (primary - blue)
+            chartCtx.strokeStyle = '#63b4d1';
+            chartCtx.lineWidth = 3;
+            chartCtx.beginPath();
+            data.forEach((point, index) => {
+                const x = index * step;
+                const y = normalizeAngle(point.y);
+                if (index === 0) chartCtx.moveTo(x, y);
+                else chartCtx.lineTo(x, y);
+            });
+            chartCtx.stroke();
+
+            // X angle (green)
+            chartCtx.strokeStyle = '#4caf50';
+            chartCtx.lineWidth = 2;
+            chartCtx.beginPath();
+            data.forEach((point, index) => {
+                const x = index * step;
+                const y = normalizeAngle(point.x);
+                if (index === 0) chartCtx.moveTo(x, y);
+                else chartCtx.lineTo(x, y);
+            });
+            chartCtx.stroke();
+
+            // Draw legend
+            chartCtx.font = 'bold 14px Arial';
+            chartCtx.fillStyle = '#63b4d1';
+            chartCtx.fillText('Y-axis', 10, 20);
+            chartCtx.fillStyle = '#4caf50';
+            chartCtx.fillText('X-axis', 70, 20);
+        }
+
+        // Initialize
+        window.addEventListener('load', function() {
+            console.log('🌊 AquaPhysio System Initialized');
+            console.log('Ready to use device gyroscope for motion tracking');
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('exerciseSession').style.display === 'block') {
+                backToDashboard();
+            }
+        });
+
+        // Prevent screen from sleeping during exercise
+        let wakeLock = null;
+        async function requestWakeLock() {
+            if ('wakeLock' in navigator) {
+                try {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                    console.log('Wake Lock activated');
+                } catch (err) {
+                    console.error('Wake Lock error:', err);
+                }
+            }
+        }
+
+        // Request wake lock when monitoring starts
+        const originalStartMonitoring = startMonitoring;
+        startMonitoring = function() {
+            originalStartMonitoring();
+            requestWakeLock();
+        };
+
+        // Release wake lock when monitoring stops
+        const originalStopMonitoring = stopMonitoring;
+        stopMonitoring = function() {
+            originalStopMonitoring();
+            if (wakeLock !== null) {
+                wakeLock.release().then(() => {
+                    wakeLock = null;
+                    console.log('Wake Lock released');
+                });
+            }
+        };
+    </script>
+</body>
+</html>
